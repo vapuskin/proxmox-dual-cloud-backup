@@ -1,0 +1,15 @@
+#!/bin/bash
+export RCLONE_BIND=0.0.0.0
+
+# Используем сетевой неймспейс работающего LXC-контейнера, где роутер пускает трафик в интернет
+if [ "$1" != "authorize" ]; then
+  for ctid in 100 119 120 112 104; do
+    CT_PID=$(lxc-info -n "$ctid" -p -H 2>/dev/null || true)
+    if [ -n "$CT_PID" ] && [ "$CT_PID" -gt 0 ] 2>/dev/null; then
+      exec nsenter -t "$CT_PID" -n -- /usr/bin/rclone \
+        --contimeout 5s --timeout 15s --retries 2 --low-level-retries 4 "$@"
+    fi
+  done
+fi
+
+exec /usr/bin/rclone --contimeout 5s --timeout 15s --retries 2 --low-level-retries 4 "$@"
