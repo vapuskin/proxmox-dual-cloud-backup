@@ -1,0 +1,2 @@
+Acquire::ForceIPv4 "true";
+APT::Update::Pre-Invoke { "/usr/local/bin/apt-fix-proxmox-dns.sh || true"; };
