@@ -1,0 +1,4 @@
+#!/bin/bash
+for ctid in $(/usr/sbin/pct list | awk 'NR>1 && $2=="running" {print $1}'); do
+    /usr/sbin/pct fstrim "$ctid" >/dev/null 2>&1 || true
+done
